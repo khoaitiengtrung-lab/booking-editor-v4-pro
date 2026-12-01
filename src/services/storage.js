@@ -1,0 +1,6 @@
+const KEY='booking-v3-config';export const defaults={theme:'light',templates:[],depots:[],rules:[],history:[],processed:0,exported:0,one:0,emc:0,zoom:100};
+export function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaults}}}
+export function save(v){localStorage.setItem(KEY,JSON.stringify(v));}
+export function download(data,name,type='application/octet-stream'){const blob=data instanceof Blob?data:new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+export function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('booking-v3',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+export async function session(mode,value){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction('sessions',mode==='get'?'readonly':'readwrite'),s=tx.objectStore('sessions');const r=mode==='get'?s.get('current'):mode==='clear'?s.delete('current'):s.put(value,'current');tx.oncomplete=()=>{db.close();res(r.result)};tx.onerror=()=>{db.close();rej(tx.error)}});}
